@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- 控制台输出（图中 root 引用了 STDOUT，需配合此配置） -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 文件输出（按时间和大小滚动） -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+<!--        <!-  日志的路径-->
+            <FileNamePattern>D:/tilas-%d{yyyy-MM-dd}-%i.log</FileNamePattern>
+            <!-- 最多保留30天的历史日志文件 -->
+            <maxHistory>30</maxHistory>
+            <!-- 单个文件最大10MB，超过则新建文件 -->
+            <maxFileSize>10MB</maxFileSize>
+        </rollingPolicy>
+
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <!-- 格式化输出说明：
+                 %d: 日期时间
+                 %thread: 线程名
+                 %-5level: 日志级别（左对齐5字符宽度）
+                 %logger{50}: 类名（最长50字符）
+                 %msg: 日志消息
+                 %n: 换行符 -->
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 日志输出级别：ALL（记录所有级别 TRACE/DEBUG/INFO/WARN/ERROR） -->
+    <root level="INFO">
+        <appender-ref ref="STDOUT" />
+        <appender-ref ref="FILE" />
+    </root>
+
+</configuration>
+
