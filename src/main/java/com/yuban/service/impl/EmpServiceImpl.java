@@ -17,6 +17,8 @@ import org.springframework.util.CollectionUtils;
 import java.beans.Transient;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -75,5 +77,29 @@ public class EmpServiceImpl implements EmpService {
         }
     }
 
+    @Transactional(rollbackFor = {Exception.class})
+    @Override
+    public void delete(List<Integer> ids) {
+        empMapper.deleteByte(ids);
+    }
 
+    @Override
+    public Emp getInfo(Integer id) {
+        return empMapper.getInfo(id);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void update(Emp emp) {
+        //1、根据id修改员工的基本信息
+        emp.setUpdateTime(LocalDateTime.now());
+        empMapper.updateById(emp);
+        //2、根据id修改员工的工作经历信息（对于非id，这种一对多多表进行更行，先删除后添加）
+        empExprMapper.deleteByEmpIds(Arrays.asList(emp.getId()));
+        List<EmpExpr> exprList = emp.getEmpExprs();//从emp中把exprList取出来
+        if(!CollectionUtils.isEmpty(exprList)){//collectionutils：安全地判断集合是否为空，spring提供的框架
+            exprList.forEach(empExpr -> empExpr.setEmpId(emp.getId()));//给每个exprList中的对象添加EmpId（前端没传这个）
+            empExprMapper.insertBatch(exprList);
+        }
+    }
 }

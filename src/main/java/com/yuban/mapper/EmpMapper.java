@@ -2,13 +2,11 @@ package com.yuban.mapper;
 
 import com.yuban.pojo.Emp;
 import com.yuban.pojo.EmpQueryParam;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 //这是员工信息的Mapper
 @Mapper
@@ -31,4 +29,19 @@ public interface EmpMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     @Insert("insert into emp( username, password, gender, phone, job, salary, image, entry_date, dept_id, create_time, update_time) values (#{username},#{password},#{gender},#{phone},#{job},#{salary},#{image},#{entryDate},#{deptId},#{createTime},#{updateTime})")
     public void insert(Emp emp);
+
+
+    public void deleteByte(List<Integer> ids);
+
+
+    public Emp getInfo(Integer id);
+
+
+    public void updateById(Emp emp);
+
+    //select job , count(*) from emp
+    //job对的是数字，如果想要数字对应具体的job,可以用case 表达式 when val1 then result1 wen val2 then result2....
+    public List<Map<String,Object>> countEmpJobData();
+
+    public List<Map<String,Object>> countEmpGenderData();
 }

@@ -4,9 +4,17 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.yuban.mapper.EmpMapper">
 
+    <delete id="deleteByte">
+        delete from emp where id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+    <!--collection： 要遍历的集合名称     item：当前遍历元素的别名/变量名     separator：每组Value之间用‘，’隔开-->
+            #{id}
+        </foreach>
+    </delete>
     <select id="EMP_LIST" resultType="com.yuban.pojo.Emp">
         select e.*,d.name from emp e left join dept d on e.dept_id = d.id
         <where>
+        <!--  用if和/if控制缺少条件下依旧可以查询 -->
             <if test="name != null and name != ''">
                 e.username like concat('%',#{name},'%')
             </if>
@@ -18,5 +26,81 @@
             </if>
         </where>
         order by e.update_time desc
+    </select>
+    <!-- 因为mybatis无法自动把job等信息封装到emp的empExprList中，导致出现了俩结果，需要手动封装-->
+    <!-- 遇到id，用result封装，遇到集合，用collection封装   -->
+    <resultMap id="empResultMap" type="com.yuban.pojo.Emp">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="gender" property="gender"/>
+        <result column="phone" property="phone"/>
+        <result column="job" property="job"/>
+        <result column="salary" property="salary"/>
+        <result column="image" property="image"/>
+        <result column="entry_day" property="entryDay"/>
+        <result column="dept_id" property="deptId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <!-- 封装工作经历信息 -->
+        <!-- collection:要遍历的数组名称 -->
+        <collection property="empExprs" ofType="com.yuban.pojo.EmpExpr">
+            <id column="ee_id" property="id"/>
+            <id column="ee_begin" property="beginDate"/>
+            <id column="ee_end" property="endDate"/>
+            <id column="ee_company" property="company"/>
+            <id column="ee_job" property="job"/>
+            <id column="ee_empid" property="empId"/>
+        </collection>
+    </resultMap>
+    <!--    根据id查询员工信息以及员工工作经历信息-->
+    <!--    用外连接，左left，当emp_expr不存在，左边还是会在，内连接是取交集，外连接可以保留一边-->
+    <select id="getInfo" resultMap="empResultMap">
+    <!-- resultType的意思是 把下面的查询结果自动封装成Emp-->
+        select e.* ,
+            ee.id ee_id,
+            ee.begin ee_begin,
+            ee.end ee_end,
+            ee.company ee_company,
+            ee.job ee_job,
+            ee.emp_id ee_empid
+        from emp e left join emp_expr ee on e.id = ee.emp_id
+        where e.id = #{id}
+    </select>
+    <!--根据id更新员工信息-->
+    <!--用if关键字会更加灵活-->
+    <!--set标签的作用：会自动生成set关键字，会自动删除后面的多余逗号-->
+    <update id="updateById" >
+        UPDATE emp
+        <set>
+            <if test="username != null">username = #{username},</if>
+            <if test="password!=null">password = #{password},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="job != null">job = #{job},</if>
+            <if test="salary != null">salary = #{salary},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="entryDate != null">entry_date = #{entryDate},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+    <select id="countEmpJobData" resultType="java.util.Map">
+        select
+            (case when job=1 then '班主任'
+                when job=2 then '讲师'
+                when job=3 then '学工主管'
+                when job=4 then '教研主管'
+                when job=5 then '咨询师'
+                else '其他' end) pos,
+            count(*) num
+        from emp group by job order by num
+    </select>
+    <select id="countEmpGenderData" resultType="java.util.Map">
+        select
+            if(gender = 1,'男性员工','女性员工') name,
+            count(*) value
+        from emp group by gender
     </select>
 </mapper>
