@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuban.mapper.StudentMapper">
+    <select id="selectStudent" resultType="com.yuban.pojo.Student">
+        select s.*,d.name from student s left join (select c.name name,c.id id from clazz c) d
+        on s.class_id = d.id
+        <where>
+            <if test="name != null and name != ''">s.name like concat('%',#{name},'%') and</if>
+            <if test="degree != null">s.degree = #{degree} and</if>
+            <if test="clazzId != null">s.clazz_id = #{clazzId}</if>
+        </where>
+    </select>
+    <delete id="deleteStudent">
+        delete from student where id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+    <insert id="insertStudent"  useGeneratedKeys="true" keyProperty="id">
+        insert into student(name,no,gender,phone,id_card,is_college,address,class_id,degree,graduation_date)
+        values (#{name},#{no},#{gender},#{phone},#{idCard},#{isCollege},#{address},#{clazzId},#{degree},#{graduationDate})
+    </insert>
+    <select id="selectIdStudent" resultType="com.yuban.pojo.Student">
+        select * from student where id = #{id}
+    </select>
+    <update id="updateStudent">
+        update student
+            <set>
+                name = #{name},
+                no = #{no},
+                phone = #{phone},
+                gender = #{gender},
+                degree = #{degree},
+                <if test="idCard != null"> id_card = #{idCard},</if>
+                <if test="isCollege != null">is_college = #{isCollege},</if>
+                <if test="address != null">address = #{address},</if>
+                <if test="graduationDate != null">graduation_date = #{graduationDate},</if>
+                violation_count = #{violationCount},
+                violation_score = #{violationScore},
+                class_id = #{clazzId}
+            </set>
+        where id = #{id}
+    </update>
+    <update id="updateViolationScoreStudent">
+        update student
+        <set>
+            voilation_score = #{score},
+        </set>
+        where id = #{id}
+    </update>
+</mapper>

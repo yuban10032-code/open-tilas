@@ -4,11 +4,10 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.yuban.mapper.EmpExprMapper;
 import com.yuban.mapper.EmpMapper;
-import com.yuban.pojo.Emp;
-import com.yuban.pojo.EmpExpr;
-import com.yuban.pojo.EmpQueryParam;
-import com.yuban.pojo.PageResult;
+import com.yuban.pojo.*;
 import com.yuban.service.EmpService;
+import com.yuban.utils.JwtUtils;
+import lombok.extern.java.Log;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,9 +16,7 @@ import org.springframework.util.CollectionUtils;
 import java.beans.Transient;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class EmpServiceImpl implements EmpService {
@@ -101,5 +98,20 @@ public class EmpServiceImpl implements EmpService {
             exprList.forEach(empExpr -> empExpr.setEmpId(emp.getId()));//给每个exprList中的对象添加EmpId（前端没传这个）
             empExprMapper.insertBatch(exprList);
         }
+    }
+
+    @Override
+    public LoginInfo getLogin(LogEmp emp) {
+        LogEmp e = empMapper.selectByUsernameAndPassword(emp);
+
+        if(e != null){
+            Map<String,Object> claims = new HashMap<>();
+            claims.put("id",e.getId());
+            claims.put("username",e.getUsername());
+            String token = JwtUtils.generateToken(claims);
+            e.setToken(token);
+            return new LoginInfo(e.getId(),e.getUsername(),e.getToken());
+        }
+        return null;
     }
 }

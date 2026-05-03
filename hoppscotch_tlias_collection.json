@@ -1,0 +1,526 @@
+{
+  "info": {
+    "_postman_id": "tlias-collection-2025",
+    "name": "Tlias 智能学习辅助系统 - 完整接口测试",
+    "description": "根据 api接口文档.md 生成，数据库用户名密码均为 123456",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. 登录认证",
+      "item": [
+        {
+          "name": "登录 - 张三三",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"张三三\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": {"raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"]}
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 1 && jsonData.data && jsonData.data.token) {",
+                  "  pm.environment.set('token', jsonData.data.token);",
+                  "  console.log('Token saved: ' + jsonData.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "登录 - 李思",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"李思\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": {"raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"]}
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 1 && jsonData.data && jsonData.data.token) {",
+                  "  pm.environment.set('token', jsonData.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "登录 - 错误密码",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"张三三\",\n  \"password\": \"wrongpass\"\n}"
+            },
+            "url": {"raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"]}
+          }
+        },
+        {
+          "name": "登录 - 空请求体",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{}"},
+            "url": {"raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. 部门管理",
+      "item": [
+        {
+          "name": "部门列表查询",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/depts", "host": ["{{base_url}}"], "path": ["depts"]}
+          }
+        },
+        {
+          "name": "根据ID查询部门",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/depts/1", "host": ["{{base_url}}"], "path": ["depts", "1"]}
+          }
+        },
+        {
+          "name": "添加部门",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "token", "value": "{{token}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"测试部门\"\n}"
+            },
+            "url": {"raw": "{{base_url}}/depts", "host": ["{{base_url}}"], "path": ["depts"]}
+          }
+        },
+        {
+          "name": "修改部门",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "token", "value": "{{{{token}}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"name\": \"学工部-已修改\"\n}"
+            },
+            "url": {"raw": "{{base_url}}/depts", "host": ["{{base_url}}"], "path": ["depts"]}
+          }
+        },
+        {
+          "name": "删除部门",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {
+              "raw": "{{base_url}}/depts?id=1",
+              "host": ["{{base_url}}"],
+              "path": ["depts"],
+              "query": [{"key": "id", "value": "1"}]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. 员工管理",
+      "item": [
+        {
+          "name": "员工列表查询（分页）",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {
+              "raw": "{{base_url}}/emps?page=1&pageSize=10",
+              "host": ["{{base_url}}"],
+              "path": ["emps"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "pageSize", "value": "10"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "员工列表查询（条件筛选）",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {
+              "raw": "{{base_url}}/emps?name=张&gender=1&begin=2010-01-01&end=2025-12-31&page=1&pageSize=10",
+              "host": ["{{base_url}}"],
+              "path": ["emps"],
+              "query": [
+                {"key": "name", "value": "张"},
+                {"key": "gender", "value": "1"},
+                {"key": "begin", "value": "2010-01-01"},
+                {"key": "end", "value": "2025-12-31"},
+                {"key": "page", "value": "1"},
+                {"key": "pageSize", "value": "10"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "根据ID查询员工",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/emps/1", "host": ["{{base_url}}"], "path": ["emps", "1"]}
+          }
+        },
+        {
+          "name": "查询全部员工",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/emps/list", "host": ["{{base_url}}"], "path": ["emps", "list"]}
+          }
+        },
+        {
+          "name": "添加员工",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "token", "value": "{{token}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"123456\",\n  \"name\": \"测试员工\",\n  \"gender\": 1,\n  \"phone\": \"13800138000\",\n  \"job\": 2,\n  \"salary\": 8000,\n  \"entryDate\": \"2024-01-01\",\n  \"deptId\": 1,\n  \"image\": \"https://example.com/avatar.jpg\",\n  \"empExprs\": [\n    {\n      \"company\": \"百度\",\n      \"job\": \"Java开发\",\n      \"begin\": \"2020-01-01\",\n      \"end\": \"2023-12-31\"\n    }\n  ]\n}"
+            },
+            "url": {"raw": "{{base_url}}/emps", "host": ["{{base_url}}"], "path": ["emps"]}
+          }
+        },
+        {
+          "name": "修改员工",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "token", "value": "{{token}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"username\": \"张三三\",\n  \"password\": \"123456\",\n  \"name\": \"张三三-已修改\",\n  \"gender\": 1,\n  \"phone\": \"13800138001\",\n  \"job\": 1,\n  \"salary\": 9000,\n  \"entryDate\": \"2020-01-01\",\n  \"deptId\": 1,\n  \"image\": \"https://example.com/avatar.jpg\"\n}"
+            },
+            "url": {"raw": "{{base_url}}/emps", "host": ["{{base_url}}"], "path": ["emps"]}
+          }
+        },
+        {
+          "name": "删除员工",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {
+              "raw": "{{base_url}}/emps?ids=1,2",
+              "host": ["{{base_url}}"],
+              "path": ["emps"],
+              "query": [{"key": "ids", "value": "1,2"}]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. 班级管理",
+      "item": [
+        {
+          "name": "班级列表查询（分页）",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {
+              "raw": "{{base_url}}/clazzs?page=1&pageSize=10",
+              "host": ["{{base_url}}"],
+              "path": ["clazzs"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "pageSize", "value": "10"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "班级列表查询（条件筛选）",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {
+              "raw": "{{base_url}}/clazzs?name=java&begin=2023-01-01&end=2024-12-31&page=1&pageSize=5",
+              "host": ["{{base_url}}"],
+              "path": ["clazzs"],
+              "query": [
+                {"key": "name", "value": "java"},
+                {"key": "begin", "value": "2023-01-01"},
+                {"key": "end", "value": "2024-12-31"},
+                {"key": "page", "value": "1"},
+                {"key": "pageSize", "value": "5"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "根据ID查询班级",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/clazzs/1", "host": ["{{base_url}}"], "path": ["clazzs", "1"]}
+          }
+        },
+        {
+          "name": "查询所有班级",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/clazzs/list", "host": ["{{base_url}}"], "path": ["clazzs", "list"]}
+          }
+        },
+        {
+          "name": "添加班级",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "token", "value": "{{token}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"JavaEE测试班\",\n  \"room\": \"101\",\n  \"beginDate\": \"2025-01-01\",\n  \"endDate\": \"2025-06-30\",\n  \"masterId\": 1,\n  \"subject\": 1\n}"
+            },
+            "url": {"raw": "{{base_url}}/clazzs", "host": ["{{base_url}}"], "path": ["clazzs"]}
+          }
+        },
+        {
+          "name": "修改班级",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "token", "value": "{{token}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"name\": \"JavaEE测试班-已修改\",\n  \"room\": \"102\",\n  \"beginDate\": \"2025-01-01\",\n  \"endDate\": \"2025-06-30\",\n  \"masterId\": 1,\n  \"subject\": 1\n}"
+            },
+            "url": {"raw": "{{base_url}}/clazzs", "host": ["{{base_url}}"], "path": ["clazzs"]}
+          }
+        },
+        {
+          "name": "删除班级",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/clazzs/1", "host": ["{{base_url}}"], "path": ["clazzs", "1"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. 学员管理",
+      "item": [
+        {
+          "name": "学员列表查询（分页）",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {
+              "raw": "{{base_url}}/students?page=1&pageSize=10",
+              "host": ["{{base_url}}"],
+              "path": ["students"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "pageSize", "value": "10"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "学员列表查询（条件筛选）",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {
+              "raw": "{{base_url}}/students?name=张&degree=4&clazzId=1&page=1&pageSize=5",
+              "host": ["{{base_url}}"],
+              "path": ["students"],
+              "query": [
+                {"key": "name", "value": "张"},
+                {"key": "degree", "value": "4"},
+                {"key": "clazzId", "value": "1"},
+                {"key": "page", "value": "1"},
+                {"key": "pageSize", "value": "5"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "根据ID查询学员",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/students/1", "host": ["{{base_url}}"], "path": ["students", "1"]}
+          }
+        },
+        {
+          "name": "添加学员",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "token", "value": "{{token}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"测试学员\",\n  \"no\": \"2024010801\",\n  \"gender\": 1,\n  \"phone\": \"15909091235\",\n  \"degree\": 4,\n  \"clazzId\": 1,\n  \"idCard\": \"110101199001011234\",\n  \"isCollege\": 1,\n  \"address\": \"昌平回龙观\",\n  \"graduationDate\": \"2024-01-01\"\n}"
+            },
+            "url": {"raw": "{{base_url}}/students", "host": ["{{base_url}}"], "path": ["students"]}
+          }
+        },
+        {
+          "name": "修改学员",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "token", "value": "{{token}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"name\": \"测试学员-已修改\",\n  \"no\": \"2024010801\",\n  \"gender\": 1,\n  \"phone\": \"15909091235\",\n  \"degree\": 4,\n  \"clazzId\": 1,\n  \"idCard\": \"110101199001011234\",\n  \"isCollege\": 1,\n  \"address\": \"昌平回龙观\",\n  \"graduationDate\": \"2024-01-01\",\n  \"violationCount\": 0,\n  \"violationScore\": 0\n}"
+            },
+            "url": {"raw": "{{base_url}}/students", "host": ["{{base_url}}"], "path": ["students"]}
+          }
+        },
+        {
+          "name": "删除学员",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/students/1,2", "host": ["{{base_url}}"], "path": ["students", "1,2"]}
+          }
+        },
+        {
+          "name": "违纪处理",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/students/violation/1/5", "host": ["{{base_url}}"], "path": ["students", "violation", "1", "5"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. 数据统计",
+      "item": [
+        {
+          "name": "员工性别统计",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/report/empGenderData", "host": ["{{base_url}}"], "path": ["report", "empGenderData"]}
+          }
+        },
+        {
+          "name": "员工职位人数统计",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/report/empJobData", "host": ["{{base_url}}"], "path": ["report", "empJobData"]}
+          }
+        },
+        {
+          "name": "学员学历统计",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/report/studentDegreeData", "host": ["{{base_url}}"], "path": ["report", "studentDegreeData"]}
+          }
+        },
+        {
+          "name": "班级人数统计",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {"raw": "{{base_url}}/report/studentCountData", "host": ["{{base_url}}"], "path": ["report", "studentCountData"]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. 日志管理",
+      "item": [
+        {
+          "name": "日志列表查询",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "url": {
+              "raw": "{{base_url}}/log/page?page=1&pageSize=10",
+              "host": ["{{base_url}}"],
+              "path": ["log", "page"],
+              "query": [
+                {"key": "page", "value": "1"},
+                {"key": "pageSize", "value": "10"}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. 文件上传",
+      "item": [
+        {
+          "name": "上传图片",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "token", "value": "{{token}}"}],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {"key": "file", "type": "file", "src": ""}
+              ]
+            },
+            "url": {"raw": "{{base_url}}/upload", "host": ["{{base_url}}"], "path": ["upload"]}
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}

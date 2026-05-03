@@ -23,5 +23,6 @@ public class Emp {
     private String deptName;
     //封装工作信息
     private List<EmpExpr> empExprs;
+    private String token;
 }
 

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuban.mapper.ClazzMapper">
+
+    <!-- 班级列表数据的条件分页查询-->
+    <select id="selectClazz" resultType="com.yuban.pojo.ClazzPage">
+        select c.*,d.master_name,
+          case
+            when curdate() &gt; c.end_date then '已结课'
+            when curdate() &lt; c.begin_date then '未开班'
+          else '已开班'
+        end as status
+        from clazz c
+        left join (select e.id id,e.username master_name from emp e where job=1) d
+        on c.master_id = d.id
+        <where>
+        <if test="name != null and name != ''">
+            and c.name like concat('%',#{name},'%')
+        </if>
+        <if test="begin != null">
+            <!--&gt;是大于的意思-->
+           and c.end_date &gt;= #{begin}
+        </if>
+        <if test="end != null">
+            and c.end_date &lt;= #{end}
+        </if>
+        </where>
+    </select>
+    <!--删除班级  -->
+    <delete id="deleteClazz" >
+        delete from clazz where id = #{id}
+    </delete>
+    <!--插入班级 -->
+    <insert id="addClazz" useGeneratedKeys="true" keyProperty="id">
+        insert into clazz (name, room, begin_date, end_date, master_id, subject, create_time, update_time)
+        values (#{name}, #{room}, #{beginDate}, #{endDate}, #{masterId}, #{subject}, #{createTime}, #{updateTime})
+    </insert>
+    <!--根据id查找信息-->
+    <select id="selectIdClazz" resultType="com.yuban.pojo.Clazz">
+        select * from clazz where id = #{id}
+    </select>
+    <!--根据id插入班级信息-->
+    <update id="updateClazz">
+        update clazz
+            <set>
+                name = #{name},
+                room = #{room},
+                begin_date = #{beginDate},
+                end_date = #{endDate},
+                master_id = #{masterId},
+                <if test="subject!=null">subject = #{subject},</if>
+            </set>
+        where id = #{id}
+    </update>
+    <!--查找所有班级的信息-->
+    <select id="selectAllClazz" resultType="com.yuban.pojo.Clazz">
+        select * from clazz
+    </select>
+</mapper>

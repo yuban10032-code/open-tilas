@@ -2,6 +2,7 @@ package com.yuban.service.impl;
 
 import com.yuban.mapper.EmpMapper;
 import com.yuban.pojo.JobOption;
+import com.yuban.pojo.StudentDegreeData;
 import com.yuban.service.ReportService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,5 +27,10 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public List<Map<String, Object>> getEmpGenderData() {
         return empMapper.countEmpGenderData();
+    }
+
+    @Override
+    public List<StudentDegreeData> getStudentDegreeData() {
+        return empMapper.countStudentDegreeData();
     }
 }

@@ -1,8 +1,6 @@
 package com.yuban.service;
 
-import com.yuban.pojo.Emp;
-import com.yuban.pojo.EmpQueryParam;
-import com.yuban.pojo.PageResult;
+import com.yuban.pojo.*;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -19,4 +17,6 @@ public interface EmpService {
     Emp getInfo(Integer id);
 
     void update(Emp emp);
+
+    LoginInfo getLogin(LogEmp emp);
 }

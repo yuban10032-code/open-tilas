@@ -2,6 +2,7 @@ package com.yuban.controller;
 
 import com.yuban.pojo.JobOption;
 import com.yuban.pojo.Result;
+import com.yuban.pojo.StudentDegreeData;
 import com.yuban.service.ReportService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +31,13 @@ public class ReportController {
     public Result getEmpGenderData(){
         log.info("统计员工男女人数");
         List<Map<String,Object>> list = reportService.getEmpGenderData();
+        return Result.success(list);
+    }
+
+    @GetMapping("/studentDegreeData")
+    public Result getStudentDegreeData(){
+        log.info("统计学员学历信息");
+        List<StudentDegreeData> list = reportService.getStudentDegreeData();
         return Result.success(list);
     }
 }

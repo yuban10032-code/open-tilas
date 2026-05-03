@@ -2,6 +2,8 @@ package com.yuban.mapper;
 
 import com.yuban.pojo.Emp;
 import com.yuban.pojo.EmpQueryParam;
+import com.yuban.pojo.LogEmp;
+import com.yuban.pojo.StudentDegreeData;
 import org.apache.ibatis.annotations.*;
 
 import java.time.LocalDate;
@@ -44,4 +46,8 @@ public interface EmpMapper {
     public List<Map<String,Object>> countEmpJobData();
 
     public List<Map<String,Object>> countEmpGenderData();
+
+    List<StudentDegreeData> countStudentDegreeData();
+
+    LogEmp selectByUsernameAndPassword(LogEmp emp);
 }
